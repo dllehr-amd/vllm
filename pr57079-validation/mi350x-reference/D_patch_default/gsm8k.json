@@ -1,0 +1,27 @@
+{
+  "accuracy": 0.9476876421531463,
+  "invalid_rate": 0.0,
+  "latency": 134.1124471873045,
+  "questions_per_second": 9.835030436495238,
+  "total_output_tokens": 117396,
+  "tokens_per_second": 875.3549909952957,
+  "num_questions": 1319,
+  "num_shots": 5,
+  "max_tokens": 256,
+  "timestamp": 1797271435.0939968,
+  "request_params": {
+    "endpoint": "completions",
+    "model": null,
+    "temperature": 0.0,
+    "top_p": null,
+    "top_k": null,
+    "seed": 42,
+    "stop": [
+      "Question",
+      "Assistant:",
+      "<|separator|>"
+    ],
+    "reasoning_effort": null,
+    "chat_template_kwargs": null
+  }
+}

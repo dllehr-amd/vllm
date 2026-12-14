@@ -961,17 +961,24 @@ def select_deepseek_v4_mxfp4_moe_backend(
         assert last_error is not None
         raise last_error
 
-    # DeepSeek-V4 on ROCm: prefer AITER FlyDSL MoE (better perf + accuracy
-    # after shuffle/TP-offset fixes), with Triton-unfused as fallback.
+    # DeepSeek-V4 on ROCm: the AITER CK kernels (MXFP8, then BF16
+    # activations) are gfx950-only, with Triton-unfused as the fallback.
     if (
         current_platform.is_rocm()
         and config.routing_method == RoutingMethodType.DeepseekV4
     ):
+        from vllm.platforms.rocm import on_gfx942
+
         priority_backends = [
             Mxfp4MoeBackend.AITER_MXFP4_MXFP8,
             Mxfp4MoeBackend.AITER_MXFP4_BF16,
-            Mxfp4MoeBackend.TRITON_UNFUSED,
         ]
+        # On gfx942 the CK kernels are unavailable; AITER's Triton W4A16
+        # kernel handles DSv4's sqrtsoftplus/hash routing and clamped SiLU
+        # and is much faster than Triton-unfused.
+        if on_gfx942():
+            priority_backends.append(Mxfp4MoeBackend.AITER_TRITON_MXFP4_BF16)
+        priority_backends.append(Mxfp4MoeBackend.TRITON_UNFUSED)
     else:
         priority_backends = _get_priority_backends()
 
